@@ -1,5 +1,7 @@
-import {PMTiles,FileSource} from '../vendor/pmtiles/pmtiles.js';
 export async function makeRasterLayer(file){
+ const mod=await import('../vendor/pmtiles/pmtiles.js');
+ const {PMTiles,FileSource}=mod;
+ if(!PMTiles||!FileSource)throw Error('La biblioteca PMTiles instalada no exporta PMTiles y FileSource; revisa vendor/pmtiles/pmtiles.js.');
  const archive=new PMTiles(new FileSource(file));const header=await archive.getHeader();const meta=await archive.getMetadata();
  const format=String(meta?.format||'').toLowerCase();
  if(format && !['png','jpg','jpeg','webp'].includes(format))throw Error('Este PMTiles contiene teselas vectoriales. La fase A admite archivos raster PNG/JPEG/WebP.');

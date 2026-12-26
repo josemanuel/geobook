@@ -37,3 +37,7 @@ Subir todo el contenido de la carpeta, incluyendo `vendor/` ya poblado, a la ra�
 ## Alcance y limitaciones
 
 No se garantiza ejecución GPS con pantalla bloqueada ni precisión fija. La velocidad/rumbo pueden ser null. OPFS/Cache API pueden ser borrados por el navegador. El Service Worker precachea archivos de aplicación pero **no** el mapa: el mapa se guarda en OPFS. En navegadores sin OPFS, el mapa solo dura hasta recargar. No hay rutas, POI ni panel de administración en esta fase.
+
+## Corrección de arranque v2
+
+Se elimina la importación estática de PMTiles: un error en esa dependencia ya no bloquea el arranque del GPS y Leaflet. Si el estado sigue en «Iniciando…», abrir F12 > Consola y comprobar los errores. Para forzar la actualización del SW, DevTools > Application > Service Workers > Unregister, y recargar.

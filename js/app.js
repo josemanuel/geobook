@@ -1,6 +1,7 @@
 import {startGPS,formatHeading,formatSpeed,formatAccuracy} from './geo.js';
 import {makeRasterLayer} from './pmtiles-layer.js';
 const $=id=>document.getElementById(id);const status=$('status'),message=$('message');
+if(!window.L){setStatus('Falta Leaflet');tell('No se ha cargado vendor/leaflet/leaflet.js. Ejecuta node tools/vendor.mjs y recarga.');throw Error('Leaflet no disponible');}
 const map=L.map('map',{zoomControl:false}).setView([43.35,-5.85],12);L.control.zoom({position:'bottomleft'}).addTo(map);
 L.control.attribution({prefix:false}).addTo(map).addAttribution('© OpenStreetMap contributors · Cartografía regional según su licencia');
 let position=null,accuracyCircle=null,marker=null,follow=true,activeLayer=null,gpsWatch=null;
@@ -12,4 +13,4 @@ $('locate').addEventListener('click',()=>{follow=true;$('follow').setAttribute('
 async function installMap(file,save=true){if(!file)return;setStatus('Preparando mapa…');try{const {layer,header}=await makeRasterLayer(file);if(save&&navigator.storage?.getDirectory){const root=await navigator.storage.getDirectory();const handle=await root.getFileHandle('region.pmtiles',{create:true});const writer=await handle.createWritable();await writer.write(file);await writer.close();}if(activeLayer)map.removeLayer(activeLayer);activeLayer=layer.addTo(map);if(header.minLon!=null&&header.maxLon!=null&&header.minLat!=null&&header.maxLat!=null)map.fitBounds([[header.minLat,header.minLon],[header.maxLat,header.maxLon]]);$('mapInfo').textContent=`${file.name} · ${(file.size/1048576).toFixed(1)} MB · zoom ${header.minZoom}-${header.maxZoom}`;setStatus('Mapa cargado');tell('Mapa regional disponible. Comprueba su cobertura antes de salir.');}catch(e){setStatus('Error de mapa');tell(e.message);$('mapInfo').textContent=e.message;}}
 $('mapFile').addEventListener('change',e=>installMap(e.target.files?.[0]));
 (async()=>{try{if(navigator.storage?.getDirectory){const root=await navigator.storage.getDirectory();const handle=await root.getFileHandle('region.pmtiles');const file=await handle.getFile();await installMap(file,false);}}catch(e){if(e.name!=='NotFoundError')tell('No se pudo restaurar el mapa: '+e.message)}})();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>tell('Service Worker: '+e.message));start();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>tell('Service Worker: '+e.message));setStatus('Esperando GPS…');start();
