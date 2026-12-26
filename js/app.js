@@ -3,7 +3,7 @@ import {makeRasterLayer} from './pmtiles-layer.js';
 const $=id=>document.getElementById(id);const status=$('status'),message=$('message');
 function tell(s){message.textContent=s}function setStatus(s){status.textContent=s}
 if(!window.L){setStatus('Falta Leaflet');tell('No se ha cargado vendor/leaflet/leaflet.js.');throw Error('Leaflet no disponible')}
-const map=L.map('map',{zoomControl:false}).setView([43.35,-5.85],12);
+const map=L.map('map',{zoomControl:false}).setView([43.556,-5.924],12);
 L.control.zoom({position:'bottomleft'}).addTo(map);
 // El mapa online no se precarga masivamente; solo muestra las teselas visibles.
 const onlineLayer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
@@ -14,11 +14,11 @@ function onPosition(p){const c=p.coords,latlng=[c.latitude,c.longitude];position
  if(!marker){marker=L.circleMarker(latlng,{radius:9,color:'#fff',weight:3,fillColor:'#007de0',fillOpacity:1}).addTo(map);accuracyCircle=L.circle(latlng,{radius:c.accuracy,color:'#007de0',weight:1,fillOpacity:.09}).addTo(map)}
  else{marker.setLatLng(latlng);accuracyCircle.setLatLng(latlng).setRadius(c.accuracy)}
  $('speed').textContent=formatSpeed(c.speed);$('heading').textContent=formatHeading(c.heading);$('accuracy').textContent=formatAccuracy(c.accuracy);
- setStatus(c.accuracy>50?'GPS impreciso':'GPS activo');if(follow)map.panTo(latlng,{animate:false});tell(c.accuracy>50?'La precisión GPS supera 50 m; posición aproximada.':'Ubicación actualizada.');}
+ setStatus(c.accuracy>50?'GPS impreciso':'GPS activo');if(follow&&c.accuracy<=100)map.panTo(latlng,{animate:false});tell(c.accuracy>50?'La precisión GPS supera 50 m; posición aproximada.':'Ubicación actualizada.');}
 function onError(e){const text=e.code===1?'Permiso de ubicación denegado. Actívalo en el navegador.':e.code===2?'Ubicación no disponible. Comprueba el GPS.':e.code===3?'Tiempo de espera del GPS agotado.':e.message||'Error de GPS';setStatus('GPS sin señal');tell(text)}
 function start(){if(gpsWatch!=null)navigator.geolocation.clearWatch(gpsWatch);gpsWatch=startGPS(onPosition,onError)}
-$('locate').addEventListener('click',()=>{follow=true;$('follow').setAttribute('aria-pressed','true');if(position)map.setView(position,Math.max(map.getZoom(),15));start()});
-$('follow').addEventListener('click',()=>{follow=!follow;$('follow').setAttribute('aria-pressed',String(follow));if(follow&&position)map.panTo(position)});
+$('locate').addEventListener('click',()=>{follow=true;$('follow').setAttribute('aria-pressed','true');if(position&&accuracyCircle?.getRadius()<=100)map.setView(position,Math.max(map.getZoom(),15));else tell('Posición demasiado imprecisa para centrar automáticamente.');start()});
+$('follow').addEventListener('click',()=>{follow=!follow;$('follow').setAttribute('aria-pressed',String(follow));if(follow&&position&&accuracyCircle?.getRadius()<=100)map.panTo(position)});
 map.on('dragstart',()=>{follow=false;$('follow').setAttribute('aria-pressed','false')});
 $('maps').addEventListener('click',()=>$('mapPanel').hidden=false);$('closePanel').addEventListener('click',()=>$('mapPanel').hidden=true);
 async function installMap(file,save=true){if(!file)return;setStatus('Preparando mapa…');try{

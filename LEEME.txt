@@ -1,11 +1,24 @@
-GeoBook - actualizacion cartografica online
+GeoBook 0.1.3 - correccion de controles y GPS
 
-Reemplazar SOLO estos archivos en GitHub, conservando las rutas:
+Sustituye EXACTAMENTE estos archivos en el repositorio:
+  css/main.css
   js/app.js
   sw.js
 
-No borrar vendor/, ni index.html, ni otros archivos.
-Tras publicar: Chrome F12 > Application > Service Workers > Unregister; recargar Ctrl+Shift+R.
-El mapa online usa teselas OSM solo para visualizacion interactiva. No las precarga.
-El boton Mapa offline sigue permitiendo importar un PMTiles raster local.
-La fase A no incluye ningun archivo PMTiles de ejemplo.
+El archivo index.html no cambia en este paquete. Para renombrar el titulo visible:
+  <title>GeoMemoria ...</title> -> <title>GeoBook ...</title>
+  <strong>GeoMemoria</strong> -> <strong>GeoBook</strong>
+
+No subas node_modules. No borres vendor ni PMTiles.
+
+La nueva version de SW es geobook-a-v4; elimina caches antiguas del proyecto.
+Tras publicar, en Chrome: F12 > Application > Service Workers > Unregister;
+recarga con Ctrl+Shift+R.
+
+Cambios:
+- Controles con z-index 1100 y panel 1200.
+- Inicio centrado aproximadamente en Aviles.
+- No se centra automaticamente si la precision GPS supera 100 m.
+- Cartografia online OSM y PMTiles se conservan.
+
+Pruebas pendientes en navegador real: CSS y mapa superpuestos, GPS y PMTiles.
