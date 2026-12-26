@@ -1,0 +1,11 @@
+GeoBook - actualizacion cartografica online
+
+Reemplazar SOLO estos archivos en GitHub, conservando las rutas:
+  js/app.js
+  sw.js
+
+No borrar vendor/, ni index.html, ni otros archivos.
+Tras publicar: Chrome F12 > Application > Service Workers > Unregister; recargar Ctrl+Shift+R.
+El mapa online usa teselas OSM solo para visualizacion interactiva. No las precarga.
+El boton Mapa offline sigue permitiendo importar un PMTiles raster local.
+La fase A no incluye ningun archivo PMTiles de ejemplo.
