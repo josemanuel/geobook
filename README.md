@@ -1,43 +1,25 @@
-# GeoMemoria · Fase A
+# GeoBook v0.5.0: visualización D.1 + memoria geográfica E (primera iteración)
 
-Mapa Leaflet, posicionamiento GPS en vivo y cartografía regional PMTiles raster. Sin backend ni compilación de la aplicación.
+## Instalación sin edición manual
+1. Descomprime este paquete en la raíz de tu repositorio local `geobook` (donde está `index.html`).
+2. Ejecuta `python instalar.py` desde esa carpeta. El instalador **no sustituye** tus módulos de GPS, POI, PMTiles ni rutas; actualiza únicamente `index.html`, `js/app.js` y `sw.js` y crea copias `.bak`.
+3. Publica en GitHub los archivos nuevos `js/memory/memory.js`, `css/memory.css` y los tres archivos actualizados. No publiques los `.bak`.
+4. En Chrome, elimina el Service Worker anterior (F12 > Application > Service Workers > Unregister) y recarga forzadamente.
 
-## Preparación (una vez, con Internet)
+## Funciones
+- **Memoria**: lista de rutas almacenadas en `geobook-routes-db`, botón Ver en mapa/Ocultar, marcadores de inicio/fin, ajuste del mapa a la extensión, varias rutas simultáneas.
+- **Grabación actual**: polilínea azul refrescada cada cuatro segundos mientras se reciben puntos.
+- **Comparación**: proporción aproximada de puntos de una ruta a menos de 60 m de otra; no es todavía una comparación direccional ni temporal.
+- **Densidad**: círculos por celdas geográficas de aproximadamente 100 m; representación aproximada, no heatmap kernel profesional.
+- **Estadísticas**: número y distancia de rutas completadas, hoy y últimos siete días.
+- **Revisitas**: durante grabación, detecta posiciones a menos de 35 m de puntos históricos, con GPS de precisión <=50 m; muestra mensaje con fecha y número mínimo de rutas distintas cercanas.
 
-Se necesita Node.js/npm **solo para descargar las bibliotecas vendorizadas**. En la raíz del proyecto:
+## Pruebas
+1. Importa una ruta GPX desde el panel **Rutas** y abre **Memoria > Ver en mapa**. Debe dibujarse en verde y centrar el mapa.
+2. Selecciona otra ruta; ambas deben permanecer visibles. Pulsa Ocultar.
+3. Inicia una ruta en móvil con GPS preciso y comprueba el trazado azul. La actualización puede tardar cuatro segundos.
+4. Activa el mapa de densidad, comprueba las estadísticas y compara dos recorridos.
+5. Recarga: los datos deben persistir; el mapa y los POI deben seguir funcionando.
 
-```sh
-node tools/vendor.mjs
-python3 -m http.server 8000
-```
-
-Abrir http://localhost:8000/ . No abrir `index.html` mediante `file://`.
-
-**Importante:** el ZIP no incluye las bibliotecas de terceros ni un mapa regional, ya que no se pudieron descargar en este entorno. `vendor.mjs` las copia al repositorio. Antes de publicar, ejecutar el script y comprobar en consola que PMTiles exporta `PMTiles` y `FileSource` (la distribución puede variar entre versiones). Si el módulo publicado no exporta FileSource, se deberá ajustar el adaptador.
-
-## Mapas
-
-Pulsa **Mapa offline**, elige un archivo `.pmtiles` de teselas **raster** (PNG/JPEG/WebP), legalmente obtenido, y espera a que termine la copia local. El archivo se conserva en OPFS si el navegador lo soporta. **No se incluye cartografía**. No usar descarga masiva de `tile.openstreetmap.org`, cuya política la prohíbe.
-
-La fase A admite **un mapa regional** y no implementa descarga remota ni administración de varias regiones. Sin un PMTiles cargado se muestra fondo liso, no un mapa base.
-
-## GitHub Pages
-
-Subir todo el contenido de la carpeta, incluyendo `vendor/` ya poblado, a la raíz de un repositorio. Settings > Pages > Deploy from a branch > main / root. Abrir `https://USUARIO.github.io/REPOSITORIO/`. Todas las rutas son relativas y el SW tiene ámbito en el directorio del repositorio.
-
-## Pruebas manuales
-
-1. Verificar mapa sin errores JS con un PMTiles raster conocido y límites geográficos válidos.
-2. Autorizar GPS; comprobar círculo de precisión, velocidad, rumbo (pueden ser nulos), y seguimiento.
-3. Arrastrar mapa: el seguimiento se desactiva. Pulsar **Seguir** para recuperarlo.
-4. Denegar ubicación: debe aparecer un error legible sin bloquear el mapa.
-5. Recargar tras importar mapa: verificar restauración desde OPFS.
-6. Tras cargar una vez y activar el SW, desconectar red y recargar: comprobar shell, biblioteca y mapa OPFS. La geolocalización offline depende del dispositivo.
-
-## Alcance y limitaciones
-
-No se garantiza ejecución GPS con pantalla bloqueada ni precisión fija. La velocidad/rumbo pueden ser null. OPFS/Cache API pueden ser borrados por el navegador. El Service Worker precachea archivos de aplicación pero **no** el mapa: el mapa se guarda en OPFS. En navegadores sin OPFS, el mapa solo dura hasta recargar. No hay rutas, POI ni panel de administración en esta fase.
-
-## Corrección de arranque v2
-
-Se elimina la importación estática de PMTiles: un error en esa dependencia ya no bloquea el arranque del GPS y Leaflet. Si el estado sigue en «Iniciando…», abrir F12 > Consola y comprobar los errores. Para forzar la actualización del SW, DevTools > Application > Service Workers > Unregister, y recargar.
+## Límites reales
+La memoria consulta la base de rutas de la fase D; no altera datos existentes. Las revisitas son estimaciones y no cuentan visitas únicas de manera definitiva. El algoritmo actual recorre todos los puntos históricos y puede ralentizarse con decenas de miles de muestras; la siguiente optimización es un índice espacial. La grabación no está garantizada con pantalla bloqueada. Los datos no salen del dispositivo. No se han probado aquí mapas reales ni GPS físico.
