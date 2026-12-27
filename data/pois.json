@@ -16,7 +16,7 @@
       "color": "#EAB308",
       "photo": null,
       "url": null,
-      "enabled": false,
+      "enabled": true,
       "alert": {"visual": true, "sound": true, "vibration": true, "cooldownSeconds": 300}
     }
   ]
