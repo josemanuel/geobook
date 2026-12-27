@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "name": "GeoBook POI",
+  "updatedAt": "2026-12-26T00:00:00Z",
+  "pois": [
+    {
+      "id": "demo-aviles",
+      "name": "POI de demostración (Avilés)",
+      "description": "Ejemplo desactivado. Edita las coordenadas y habilítalo para probar las alertas.",
+      "category": "demo",
+      "latitude": 43.556,
+      "longitude": -5.924,
+      "alertRadius": 100,
+      "icon": "pin",
+      "color": "#EAB308",
+      "photo": null,
+      "url": null,
+      "enabled": false,
+      "alert": {"visual": true, "sound": true, "vibration": true, "cooldownSeconds": 300}
+    }
+  ]
+}

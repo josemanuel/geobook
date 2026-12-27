@@ -1,3 +1,6 @@
+import {loadPOIs,createPOILayer} from './poi/poi-manager.js';
+import {ProximityMonitor} from './poi/proximity.js';
+import {unlockAudio,showPOIAlert} from './poi/alerts.js';
 import {startGPS,formatHeading,formatSpeed,formatAccuracy} from './geo.js';
 import {makeRasterLayer} from './pmtiles-layer.js';
 const $=id=>document.getElementById(id);const status=$('status'),message=$('message');
@@ -9,12 +12,13 @@ L.control.zoom({position:'bottomleft'}).addTo(map);
 const onlineLayer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
  maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
 }).addTo(map);
-let position=null,accuracyCircle=null,marker=null,follow=true,activeLayer=null,gpsWatch=null;
+let position=null,accuracyCircle=null,marker=null,follow=true,activeLayer=null,gpsWatch=null,proximity=null;
+window.addEventListener('pointerdown',unlockAudio,{once:true});
 function onPosition(p){const c=p.coords,latlng=[c.latitude,c.longitude];position=latlng;
  if(!marker){marker=L.circleMarker(latlng,{radius:9,color:'#fff',weight:3,fillColor:'#007de0',fillOpacity:1}).addTo(map);accuracyCircle=L.circle(latlng,{radius:c.accuracy,color:'#007de0',weight:1,fillOpacity:.09}).addTo(map)}
  else{marker.setLatLng(latlng);accuracyCircle.setLatLng(latlng).setRadius(c.accuracy)}
  $('speed').textContent=formatSpeed(c.speed);$('heading').textContent=formatHeading(c.heading);$('accuracy').textContent=formatAccuracy(c.accuracy);
- setStatus(c.accuracy>50?'GPS impreciso':'GPS activo');if(follow&&c.accuracy<=100)map.panTo(latlng,{animate:false});tell(c.accuracy>50?'La precisión GPS supera 50 m; posición aproximada.':'Ubicación actualizada.');}
+ setStatus(c.accuracy>50?'GPS impreciso':'GPS activo');if(proximity)proximity.update(c);if(follow&&c.accuracy<=100)map.panTo(latlng,{animate:false});tell(c.accuracy>50?'La precisión GPS supera 50 m; posición aproximada.':'Ubicación actualizada.');}
 function onError(e){const text=e.code===1?'Permiso de ubicación denegado. Actívalo en el navegador.':e.code===2?'Ubicación no disponible. Comprueba el GPS.':e.code===3?'Tiempo de espera del GPS agotado.':e.message||'Error de GPS';setStatus('GPS sin señal');tell(text)}
 function start(){if(gpsWatch!=null)navigator.geolocation.clearWatch(gpsWatch);gpsWatch=startGPS(onPosition,onError)}
 $('locate').addEventListener('click',()=>{follow=true;$('follow').setAttribute('aria-pressed','true');if(position&&accuracyCircle?.getRadius()<=100)map.setView(position,Math.max(map.getZoom(),15));else tell('Posición demasiado imprecisa para centrar automáticamente.');start()});
@@ -31,3 +35,5 @@ async function installMap(file,save=true){if(!file)return;setStatus('Preparando 
 $('mapFile').addEventListener('change',e=>installMap(e.target.files?.[0]));
 (async()=>{try{if(navigator.storage?.getDirectory){const root=await navigator.storage.getDirectory();const handle=await root.getFileHandle('region.pmtiles');const file=await handle.getFile();await installMap(file,false)}}catch(e){if(e.name!=='NotFoundError')tell('No se pudo restaurar el mapa: '+e.message)}})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>tell('Service Worker: '+e.message));setStatus('Esperando GPS…');start();
+
+(async()=>{try{const pois=await loadPOIs();createPOILayer(map,pois);proximity=new ProximityMonitor(pois,showPOIAlert);const enabled=pois.filter(p=>p.enabled).length;const badge=document.createElement('div');badge.className='poi-badge';badge.textContent=`POI activos: ${enabled}`;badge.title='POI cargados desde data/pois.json';document.querySelector('main').append(badge);}catch(e){tell('Error al cargar POI: '+e.message);console.error(e)}})();
