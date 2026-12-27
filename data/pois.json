@@ -6,11 +6,11 @@
   "pois": [
     {
       "id": "demo-aviles",
-      "name": "POI de demostración (Avilés)",
-      "description": "Ejemplo desactivado. Edita las coordenadas y habilítalo para probar las alertas.",
+      "name": "Parking Egocheaga (Avilés)",
+      "description": "Ejemplo de Alerta por POI.",
       "category": "demo",
-      "latitude": 43.556,
-      "longitude": -5.924,
+      "latitude": 43.562354,
+      "longitude": -5.924059,
       "alertRadius": 100,
       "icon": "pin",
       "color": "#EAB308",
