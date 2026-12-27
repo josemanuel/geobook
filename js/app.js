@@ -1,3 +1,4 @@
+import {setupPOIUI} from './poi/user-ui.js';
 import {loadPOIs,createPOILayer} from './poi/poi-manager.js';
 import {ProximityMonitor} from './poi/proximity.js';
 import {unlockAudio,showPOIAlert} from './poi/alerts.js';
@@ -12,9 +13,9 @@ L.control.zoom({position:'bottomleft'}).addTo(map);
 const onlineLayer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
  maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
 }).addTo(map);
-let position=null,accuracyCircle=null,marker=null,follow=true,activeLayer=null,gpsWatch=null,proximity=null;
+let position=null,accuracyCircle=null,marker=null,follow=true,activeLayer=null,gpsWatch=null,proximity=null,positionCoords=null,poiLayer=null,poiUI=null;
 window.addEventListener('pointerdown',unlockAudio,{once:true});
-function onPosition(p){const c=p.coords,latlng=[c.latitude,c.longitude];position=latlng;
+function onPosition(p){const c=p.coords,latlng=[c.latitude,c.longitude];position=latlng;positionCoords=c;
  if(!marker){marker=L.circleMarker(latlng,{radius:9,color:'#fff',weight:3,fillColor:'#007de0',fillOpacity:1}).addTo(map);accuracyCircle=L.circle(latlng,{radius:c.accuracy,color:'#007de0',weight:1,fillOpacity:.09}).addTo(map)}
  else{marker.setLatLng(latlng);accuracyCircle.setLatLng(latlng).setRadius(c.accuracy)}
  $('speed').textContent=formatSpeed(c.speed);$('heading').textContent=formatHeading(c.heading);$('accuracy').textContent=formatAccuracy(c.accuracy);
@@ -36,4 +37,18 @@ $('mapFile').addEventListener('change',e=>installMap(e.target.files?.[0]));
 (async()=>{try{if(navigator.storage?.getDirectory){const root=await navigator.storage.getDirectory();const handle=await root.getFileHandle('region.pmtiles');const file=await handle.getFile();await installMap(file,false)}}catch(e){if(e.name!=='NotFoundError')tell('No se pudo restaurar el mapa: '+e.message)}})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>tell('Service Worker: '+e.message));setStatus('Esperando GPS…');start();
 
-(async()=>{try{const pois=await loadPOIs();createPOILayer(map,pois);proximity=new ProximityMonitor(pois,showPOIAlert);const enabled=pois.filter(p=>p.enabled).length;const badge=document.createElement('div');badge.className='poi-badge';badge.textContent=`POI activos: ${enabled}`;badge.title='POI cargados desde data/pois.json';document.querySelector('main').append(badge);}catch(e){tell('Error al cargar POI: '+e.message);console.error(e)}})();
+(async()=>{try{
+ const official=await loadPOIs();const badge=document.createElement('div');badge.className='poi-badge';document.querySelector('main').append(badge);
+ const button=document.createElement('button');button.type='button';button.id='poiManageButton';button.textContent='POI';document.querySelector('.controls').append(button);
+ const update=(users,prefs)=>{
+  const visibleOfficial=official.filter(p=>prefs.find(x=>x.poiId===p.id)?.visible!==false);
+  const all=[...visibleOfficial,...users];
+  if(poiLayer)map.removeLayer(poiLayer);
+  poiLayer=createPOILayer(map,all);
+  proximity=new ProximityMonitor(all,showPOIAlert);
+  badge.textContent=`POI activos: ${all.filter(p=>p.enabled).length}`;
+ };
+ poiUI=setupPOIUI({map,getPosition:()=>positionCoords,official,onChanged:update});
+ button.addEventListener('click',()=>poiUI.open().catch(e=>tell('Error IndexedDB: '+e.message)));
+ await poiUI.refresh();
+ }catch(e){tell('Error al iniciar POI: '+e.message);console.error(e)}})();
