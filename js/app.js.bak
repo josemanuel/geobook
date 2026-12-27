@@ -8,6 +8,7 @@ const $=id=>document.getElementById(id);const status=$('status'),message=$('mess
 function tell(s){message.textContent=s}function setStatus(s){status.textContent=s}
 if(!window.L){setStatus('Falta Leaflet');tell('No se ha cargado vendor/leaflet/leaflet.js.');throw Error('Leaflet no disponible')}
 const map=L.map('map',{zoomControl:false}).setView([43.556,-5.924],12);
+window.__geobookMap=map;window.dispatchEvent(new CustomEvent('geobook:map-ready',{detail:{map}}));
 L.control.zoom({position:'bottomleft'}).addTo(map);
 // El mapa online no se precarga masivamente; solo muestra las teselas visibles.
 const onlineLayer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{

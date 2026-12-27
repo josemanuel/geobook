@@ -53,3 +53,6 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catc
  button.addEventListener('click',()=>poiUI.open().catch(e=>tell('Error IndexedDB: '+e.message)));
  await poiUI.refresh();
  }catch(e){tell('Error al iniciar POI: '+e.message);console.error(e)}})();
+
+// GeoBook v0.7.0: advanced POI editors
+for(const [label,path] of [["Editor personal","./personal-editor.html"],["Catálogo oficial","./admin.html"]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",()=>{window.location.href=path});document.querySelector(".controls").append(b)}

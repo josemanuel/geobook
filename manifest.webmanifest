@@ -1,0 +1,13 @@
+{
+  "id":"./",
+  "name":"GeoBook GPS y memoria geográfica",
+  "short_name":"GeoBook",
+  "description":"Cartografía offline, POI personales y memoria de rutas",
+  "start_url":"./index.html",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#102331",
+  "theme_color":"#102331",
+  "lang":"es",
+  "icons":[{"src":"./assets/icons/geobook-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"./assets/icons/geobook-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]
+}
