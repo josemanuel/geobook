@@ -1,31 +1,29 @@
-# GeoBook v0.7.1 · Rediseño de interfaz y tema claro/oscuro
+# GeoBook v0.8.0 · Base de red viaria regional
 
-**Actualización incremental para GeoBook v0.7.0**, no una instalación independiente.
-
-## Qué cambia
-- Barra inferior: Mapa, Rutas, POI, Memoria y Ajustes.
-- Menú contextual por sección que reutiliza los botones y sus manejadores originales. No cambia GPS, IndexedDB, PMTiles ni POI.
-- Cabecera GeoBook v0.7.1.
-- Selector Claro/Oscuro con preferencia persistente en `localStorage`; por defecto respeta el tema del sistema.
-- Se mantienen los paneles actuales, sin reescribirlos.
-
-## Limitación cartográfica importante
-El tema claro/oscuro **cambia la interfaz**, no las teselas raster de OpenStreetMap ni las imágenes raster incluidas en PMTiles. Estas ya llevan colores incorporados. Para mapas realmente oscuros necesitaríamos una fuente de teselas oscuras autorizada o PMTiles vectoriales y un estilo compatible. No se invierten colores artificialmente para preservar legibilidad de carreteras y etiquetas.
+**Requiere v0.7.2 instalada primero.** Esta fase introduce la red viaria y un ajuste visual preliminar, **no** un navegador giro a giro ni reconstrucción fiable de huecos.
 
 ## Instalación
-1. Haz copia de seguridad del repositorio local y exporta tus POI y rutas.
-2. Descomprime este ZIP en la raíz de tu repositorio `geobook` v0.7.0, conservando todo lo anterior.
-3. Ejecuta `python instalar_interfaz.py` en esa carpeta. Se modifican solo `index.html` y `sw.js` y se crean copias `.bak`.
-4. Publica en GitHub `index.html`, `sw.js`, `css/navigation.css` y `js/ui/navigation.js`.
-5. No publiques `.bak` ni `node_modules`. Espera al despliegue y aplica la actualización del Service Worker.
+1. Descomprime en la raíz de `geobook` sin borrar archivos anteriores.
+2. Ejecuta `python instalar_080.py`.
+3. Publica `index.html`, `sw.js`, `js/roads/network.js`, `js/roads/roads.js`, `css/roads.css` en GitHub.
+4. Recarga tras la actualización del Service Worker.
+
+## Datos de carreteras
+No se incluyen datos regionales. Obtén una extracción OpenStreetMap autorizada de la zona de interés, por ejemplo mediante Geofabrik y QGIS, y exporta las vías como GeoJSON `FeatureCollection` de `LineString`/`MultiLineString`, coordenadas WGS84 (EPSG:4326). Conserva atributos `highway`, `name` y `oneway`. **No** descargues masivamente teselas de tile.openstreetmap.org: las imágenes del mapa no son una red enrutable.
+
+## Uso
+- En GeoBook abre **Ajustes > Red viaria** (en la interfaz v0.7.1 aparece en su menú de acciones).
+- Importa el GeoJSON (máximo 20 MB), que se guarda en IndexedDB del dispositivo.
+- Muestra la red viaria superpuesta en morado.
+- Selecciona una ruta histórica y pulsa **Ajustar visualmente**. El resultado aparece en rojo discontinuo. No altera los datos GPS.
+- Los huecos >20 s y los cambios de segmento se mantienen separados.
+
+## Límites
+El ajuste actual elige el segmento geométricamente más cercano (hasta 60 m); **no** usa HMM ni valida continuidad topológica del trayecto. En cruces o vías paralelas puede equivocarse. El grafo conecta nodos con coordenadas coincidentes; los cruces geométricos no divididos no se consideran conexiones. La función de camino más corto está preparada en el módulo de cálculo, pero no se ofrece como navegación por carretera porque faltan perfiles y restricciones completos. No hay datos reales de Asturias incluidos ni prueba de campo en esta entrega.
 
 ## Pruebas
-1. Abre GeoBook y comprueba la barra inferior y la versión v0.7.1.
-2. En cada sección, comprueba que el menú muestra las acciones correctas y que abren los paneles existentes.
-3. Alterna claro/oscuro, recarga y comprueba que se recuerda la elección.
-4. Comprueba que las teselas siguen visibles y no cambian artificialmente de color.
-5. Prueba en móvil vertical y PC: GPS, POI, rutas, memoria, editor personal, Offline y copias.
-6. Comprueba que la barra inferior no tapa botones de formularios o el aviso de proximidad.
-
-## Verificación
-Se ha comprobado la sintaxis JavaScript y el instalador con archivos de ejemplo. No se ha validado la interfaz en un navegador real con todos los módulos cargados; considérala una versión candidata para tus comprobaciones pendientes.
+1. Importar un GeoJSON de carreteras real de una zona pequeña y comprobar cantidad de segmentos.
+2. Mostrar/ocultar red viaria.
+3. Importar una ruta GPX grabada, ajustarla visualmente y comprobar que la línea roja es orientativa.
+4. Comprobar que los huecos no se unen y que las rutas originales siguen exportándose sin cambios.
+5. Reabrir GeoBook y comprobar persistencia de la red viaria.
